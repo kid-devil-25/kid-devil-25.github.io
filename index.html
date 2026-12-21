@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#100e1c">
+    <title>꼬마악마's Archive</title>
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 54 C32 54 8 39 8 22 C8 14 14 8 22 8 C27 8 30 11 32 15 C34 11 37 8 42 8 C50 8 56 14 56 22 C56 39 32 54 32 54 Z' fill='%23111111' stroke='%23ffffff' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <!-- 방문자 통계 -->
+    <script data-goatcounter="https://kiddevil.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+
+    <!-- 제목 글꼴 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Satisfy&display=swap" rel="stylesheet">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 88px 16px 64px;
+            background: linear-gradient(180deg, #14213d 0%, #000000 100%) fixed;
+            color: #ffffff;
+            font-family: system-ui, sans-serif;
+            line-height: 1.8;
+        }
+
+        /* 상단 큰 이름 */
+        .hero-name {
+            margin: 0 0 22px;
+            font-family: "Satisfy", cursive;
+            font-size: clamp(3.8rem, 9.5vw, 5.9rem);
+            font-weight: 400;
+            letter-spacing: 0;
+            line-height: 1.25;
+            color: #ffffff;
+            text-align: center;
+        }
+
+        /* 제목 아래 이동 버튼 묶음 */
+        .hero-nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 0 48px;
+        }
+
+        .nav-button {
+            display: inline-block;
+            padding: 8px 18px;
+            border: 1px solid rgba(125, 211, 252, 0.55);
+            border-radius: 30px;
+            background: rgba(125, 211, 252, 0.08);
+            color: #ffffff;
+            font-size: 0.88rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-decoration: none;
+            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .nav-button:hover {
+            background: rgba(125, 211, 252, 0.2);
+            border-color: #7dd3fc;
+            color: #ffffff;
+        }
+
+        /* 상단 고정 배지 공통 스타일 */
+        .top-badge {
+            position: fixed;
+            top: 14px;
+            z-index: 1000;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 11px;
+            border: 1px solid rgba(125, 211, 252, 0.55);
+            border-radius: 999px;
+            background: #14213d;
+            color: #ffffff;
+            font-family: system-ui, sans-serif;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        /* 왼쪽 상단 이름/아이디 배지 */
+        .profile-badge {
+            left: 16px;
+        }
+
+        /* 오른쪽 상단 묶음 (언어 전환 + 방문자 수) */
+        .top-right-group {
+            position: fixed;
+            top: 14px;
+            right: 16px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .top-right-group .top-badge {
+            position: static;
+        }
+
+        /* 언어 전환 버튼 */
+        .lang-btn {
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 0 2px;
+            transition: color 0.2s ease;
+        }
+
+        .lang-btn.active {
+            color: #7dd3fc;
+        }
+
+        .lang-btn:hover {
+            color: #ffffff;
+        }
+
+        .visitor-badge .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ff9bcf;
+        }
+
+        /* 전체 섹션 폭 */
+        .profile-section {
+            width: min(850px, 100%);
+            margin-bottom: 42px;
+            scroll-margin-top: 68px;
+        }
+
+        .profile-section:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .empty-hint {
+            margin: 0;
+            color: #ffffff;
+            font-size: 0.92rem;
+        }
+
+        /* TENDENCY 카드 내용 */
+        .tendency-content {
+            text-align: center;
+        }
+
+        .tendency-content p {
+            margin: 4px 0;
+            font-size: 1rem;
+        }
+
+        .tendency-label {
+            margin: 0 0 6px;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.98rem;
+        }
+
+        .tendency-star {
+            margin: 16px 0;
+            color: #ffffff;
+            font-size: 0.95rem;
+        }
+
+        /* LINK 버튼 목록 */
+        .link-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* LIKE 3열 카드 그리드 */
+        .like-caption {
+            margin: 0 0 10px;
+            font-size: 0.85rem;
+            color: #b8c0d4;
+            text-align: left;
+        }
+
+        .like-caption.second {
+            margin-top: 28px;
+        }
+
+        .like-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .like-card {
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #ffffff;
+            border-radius: 18px;
+            text-align: left;
+        }
+
+        .like-cover {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+            border: 1px dashed rgba(255, 255, 255, 0.5);
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 0.82rem;
+            text-align: center;
+        }
+
+        .like-cover img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .like-cover:has(img) {
+            border: none;
+        }
+
+        .like-card h3 {
+            margin: 12px 0 2px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .like-sub {
+            margin: 0 0 10px;
+            font-size: 0.85rem;
+            color: #ffffff;
+        }
+
+        .like-link {
+            display: inline-block;
+            font-size: 0.85rem;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .like-link:hover {
+            text-decoration: underline;
+        }
+
+        /* 카드 바깥 위쪽 제목 */
+        .section-title {
+            margin-bottom: 14px;
+        }
+
+        .section-title h2 {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: #ffffff;
+        }
+
+        .section-title span {
+            margin-right: 8px;
+            color: #ffffff;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* 넓은 프로필 카드 */
+        .profile-card {
+            padding: 28px 30px;
+            border: 1px solid #ffffff;
+            border-radius: 18px;
+        }
+
+        .profile-layout {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .profile-text {
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+        }
+
+        .profile-text p {
+            margin: 0 0 12px;
+            font-size: 1rem;
+        }
+
+        .profile-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 모바일 화면 대응 */
+        @media (max-width: 600px) {
+            .profile-card {
+                padding: 22px 20px;
+            }
+
+            .profile-layout {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 20px;
+            }
+
+            .like-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .like-card {
+                padding: 9px;
+            }
+
+            /* 모바일에서 왼쪽 배지 텍스트 숨기거나 작게 조정해 겹침 방지 */
+            .profile-badge {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="top-badge profile-badge">
+        <span>Made by @_kid_devil</span>
+    </div>
+
+    <div class="top-right-group">
+        <div class="top-badge" aria-label="언어 전환">
+            <button type="button" class="lang-btn active" data-lang="ko">KR</button>
+            <span style="opacity: 0.4;">/</span>
+            <button type="button" class="lang-btn" data-lang="ja">JP</button>
+        </div>
+
+        <div class="top-badge visitor-badge" title="누적 방문자 수">
+            <span class="dot" aria-hidden="true"></span>
+            <span>VISIT</span>
+            <strong id="visitor-count">-</strong>
+        </div>
+    </div>
+
+    <h1 class="hero-name">kiddevil</h1>
+
+    <nav class="hero-nav" aria-label="섹션 이동">
+        <a class="nav-button" href="#profile">Profile</a>
+        <a class="nav-button" href="#tendency">Tendency</a>
+        <a class="nav-button" href="#like">Like</a>
+        <a class="nav-button" href="#etc">Etc.</a>
+        <a class="nav-button" href="#link">Link</a>
+    </nav>
+
+    <section class="profile-section" id="profile">
+        <div class="section-title">
+            <h2><span>01</span>Profile</h2>
+        </div>
+
+        <div class="profile-card">
+            <div class="profile-layout">
+                <div class="profile-text">
+                    <p data-i18n="prof_1">성인 / 여성</p>
+                    <p>MBTI : INFJ</p>
+                    <p data-i18n="prof_2">명조계정 : 게임 + 일상 얘기 올립니다!</p>
+                    <p data-i18n="prof_3">J-pop계정 : J-pop + 일상 얘기 올립니다!</p>
+                    <p data-i18n="prof_4">잘생기고 이쁜 캐릭터 좋아하는 평범한 대학생이에요!</p>
+                    <p data-i18n="prof_5">DM 환영입니다!</p>
+                    <p>💚 <strong data-i18n="prof_game">명조</strong></p>
+                    <p>UID - 704879926</p>
+                    <p data-i18n="prof_lv">연각 Lv.80</p>
+                    <p style="margin-top: 22px;">💙 <strong>歌い手</strong></p>
+                    <p>梓川 / SOU / ウォルピス社</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="profile-section" id="tendency">
+        <div class="section-title">
+            <h2><span>02</span>Tendency</h2>
+        </div>
+
+        <div class="profile-card">
+            <div class="tendency-content">
+                <p class="tendency-label" data-i18n="tend_label1">[ 계정 성향 ]</p>
+                <p data-i18n="tend_1">마음 / RT / 멘션</p>
+                <p class="tendency-star">*</p>
+                <p class="tendency-label" data-i18n="tend_label2">[ 덕질 성향 ]</p>
+                <p data-i18n="tend_2">글 / 그림 / 스크린샷 / NCP</p>
+                <p class="tendency-star">*</p>
+                <p class="tendency-label" data-i18n="tend_label3">[ 지뢰 ]</p>
+                <p data-i18n="tend_3">특정 캐 비난 / 혐오 / 차별</p>
+                <p class="tendency-star">*</p>
+                <p data-i18n="tend_4">유출 / 스포 없습니다</p>
+                <p data-i18n="tend_5">하는 겜이 명조밖에 없습니다ㅎㅎ</p>
+                <p data-i18n="tend_6">다른 겜은 실친들 있으면 FPS게임 조금 하는 정도</p>
+                <p data-i18n="tend_7">얘기하는 거 좋아해요! 말 편하게 걸어주세요!</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="profile-section" id="like">
+        <div class="section-title">
+            <h2><span>03</span>Like</h2>
+        </div>
+
+        <p class="like-caption" data-i18n="like_cap1">좋아하는 캐릭터들</p>
+        <div class="like-grid">
+            <article class="like-card">
+                <div class="like-cover">
+                    <img src="images/경연.webp" alt="경연" loading="lazy">
+                </div>
+                <h3 data-i18n="char1_name">경연</h3>
+                <p class="like-sub" data-i18n="char1_sub">최애</p>
+                <a class="like-link"
+                    href="https://namu.wiki/w/%EA%B2%BD%EC%97%B0(%EB%AA%85%EC%A1%B0:%20%EC%9B%8C%EB%8D%94%EB%A7%81%20%EC%9B%A8%EC%9D%B4%EB%B8%8C)"
+                    target="_blank" rel="noopener" data-i18n="wiki_link">나무위키↗</a>
+            </article>
+
+            <article class="like-card">
+                <div class="like-cover">
+                    <img src="images/구원.webp" alt="구원" loading="lazy">
+                </div>
+                <h3 data-i18n="char2_name">구원</h3>
+                <p class="like-sub" data-i18n="char2_sub">차애</p>
+                <a class="like-link"
+                    href="https://namu.wiki/w/%EA%B5%AC%EC%9B%90(%EB%AA%85%EC%A1%B0:%20%EC%9B%8C%EB%8D%94%EB%A7%81%20%EC%9B%A8%EC%9D%B4%EB%B8%8C)"
+                    target="_blank" rel="noopener" data-i18n="wiki_link">나무위키↗</a>
+            </article>
+
+            <article class="like-card">
+                <div class="like-cover">
+                    <img src="images/케언.jpg" alt="케언" loading="lazy">
+                </div>
+                <h3 data-i18n="char3_name">케언</h3>
+                <p class="like-sub" data-i18n="char3_sub">차차애</p>
+                <a class="like-link"
+                    href="https://namu.wiki/w/%EC%BC%80%EC%96%B8(%EB%AA%85%EC%A1%B0:%20%EC%9B%8C%EB%8D%94%EB%A7%81%20%EC%9B%A8%EC%9D%B4%EB%B8%8C)"
+                    target="_blank" rel="noopener" data-i18n="wiki_link">나무위키↗</a>
+            </article>
+        </div>
+
+        <p class="like-caption second" data-i18n="like_cap2">좋아하는 우타이테 노래들</p>
+        <div class="like-grid">
+            <article class="like-card">
+                <div class="like-cover">
+                    <img src="images/azsagawa.webp" alt="梓川" loading="lazy">
+                </div>
+                <h3>梓川</h3>
+                <p class="like-sub">東京心中 - 梓川</p>
+                <a class="like-link" href="https://www.youtube.com/watch?v=3HnRHSi38Z8" target="_blank"
+                    rel="noopener">Youtube↗</a>
+            </article>
+
+            <article class="like-card">
+                <div class="like-cover">
+                    <img src="images/sou.webp" alt="SOU" loading="lazy">
+                </div>
+                <h3>SOU</h3>
+                <p class="like-sub">ハレハレヤ ver.Sou</p>
+                <a class="like-link" href="https://www.youtube.com/watch?v=eg65SbqmT0s" target="_blank"
+                    rel="noopener">Youtube↗</a>
+            </article>
+
+            <article class="like-card">
+                <div class="like-cover">
+                    <img src="images/Wolpis Carter.webp" alt="ウォルピス社" loading="lazy">
+                </div>
+                <h3>ウォルピス社</h3>
+                <p class="like-sub">泥中に咲く - ウォルピス社</p>
+                <a class="like-link" href="https://www.youtube.com/watch?v=40dJS_LC6S8" target="_blank"
+                    rel="noopener">Youtube↗</a>
+            </article>
+        </div>
+    </section>
+
+    <section class="profile-section" id="etc">
+        <div class="section-title">
+            <h2><span>04</span>Etc.</h2>
+        </div>
+
+        <div class="profile-card">
+            <div class="tendency-content">
+                <p data-i18n="etc_1">트친소 제외 팔로우는 구독계로 간주</p>
+                <p data-i18n="etc_2">인겜 친구는 30일 이상 접속x 시 친삭</p>
+                <p class="tendency-star">*</p>
+                <p class="tendency-label" data-i18n="etc_label1">[ 이별 ]</p>
+                <p data-i18n="etc_3">블블</p>
+                <p class="tendency-star">*</p>
+                <p class="tendency-label" data-i18n="etc_label2">[ 트정기준 ]</p>
+                <p data-i18n="etc_4">명조계가 맞나 싶을 정도의 타장게시, rt</p>
+                <p class="tendency-star">*</p>
+                <p data-i18n="etc_5">트정은 1년에 한 번 할까말까합니다</p>
+                <p style="margin-top: 16px;" data-i18n="etc_6">공지 후 정리하니까</p>
+                <p data-i18n="etc_7">소리소문없이 정리될까 두려워하지 마시길</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="profile-section" id="link">
+        <div class="section-title">
+            <h2><span>05</span>Link</h2>
+        </div>
+
+        <div class="profile-card">
+            <div class="link-list">
+                <a class="nav-button" href="https://x.com/kid_devil_jpop" target="_blank" rel="noopener">X /
+                    kid_devil_jpop
+                    ↗</a>
+                <a class="nav-button" href="https://x.com/wuwa_kid_devil" target="_blank" rel="noopener">X /
+                    wuwa_kid_devil ↗</a>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // 방문자 카운터
+        fetch("https://kiddevil.goatcounter.com/counter/TOTAL.json")
+            .then(function (res) {
+                if (!res.ok) throw new Error("Counter disabled");
+                return res.json();
+            })
+            .then(function (data) {
+                var el = document.getElementById("visitor-count");
+                if (el && data && data.count != null) {
+                    el.textContent = data.count;
+                }
+            })
+            .catch(function () {
+                // 공개 카운터 설정이 꺼져 있거나 차단된 경우 '-' 표시 유지
+            });
+
+        // 다국어 번역 데이터
+        const translations = {
+            ko: {
+                prof_1: "성인 / 여성",
+                prof_2: "명조계정 : 게임 + 일상 얘기 올립니다!",
+                prof_3: "J-pop계정 : J-pop + 일상 얘기 올립니다!",
+                prof_4: "잘생기고 이쁜 캐릭터 좋아하는 평범한 대학생이에요!",
+                prof_5: "DM 환영입니다!",
+                prof_game: "명조",
+                prof_lv: "연각 Lv.80",
+                tend_label1: "[ 계정 성향 ]",
+                tend_1: "마음 / RT / 멘션",
+                tend_label2: "[ 덕질 성향 ]",
+                tend_2: "글 / 그림 / 스크린샷 / NCP",
+                tend_label3: "[ 지뢰 ]",
+                tend_3: "특정 캐 비난 / 혐오 / 차별",
+                tend_4: "유출 / 스포 없습니다",
+                tend_5: "하는 겜이 명조밖에 없습니다ㅎㅎ",
+                tend_6: "다른 겜은 실친들 있으면 FPS게임 조금 하는 정도",
+                tend_7: "얘기하는 거 좋아해요! 말 편하게 걸어주세요!",
+                like_cap1: "좋아하는 캐릭터들",
+                char1_name: "경연",
+                char1_sub: "최애",
+                char2_name: "구원",
+                char2_sub: "차애",
+                char3_name: "케언",
+                char3_sub: "차차애",
+                wiki_link: "나무위키↗",
+                like_cap2: "좋아하는 우타이테 노래들",
+                etc_1: "트친소 제외 팔로우는 구독계로 간주",
+                etc_2: "인겜 친구는 30일 이상 접속x 시 친삭",
+                etc_label1: "[ 이별 ]",
+                etc_3: "블블",
+                etc_label2: "[ 트정기준 ]",
+                etc_4: "과도한 타장게시, rt",
+                etc_5: "트정은 1년에 한 번 할까말까합니다",
+                etc_6: "공지 후 정리하니까",
+                etc_7: "소리소문없이 정리될까 두려워하지 마시길"
+            },
+            ja: {
+                prof_1: "成人済み / 女性",
+                prof_2: "鳴潮垢：ゲーム＋日常のことを呟きます！",
+                prof_3: "J-pop垢：J-pop＋日常のことを呟きます！",
+                prof_4: "かっこいい＆可愛いキャラが好きな普通の大学生です！",
+                prof_5: "DM大歓迎です！",
+                prof_game: "鳴潮",
+                prof_lv: "ユニオンLv.80",
+                tend_label1: "[ アカウント傾向 ]",
+                tend_1: "いいね / RT / リプ",
+                tend_label2: "[ 推し活スタイル ]",
+                tend_2: "SS・文章 / イラスト / スクショ / ノンカプ(NCP)",
+                tend_label3: "[ 地雷 ]",
+                tend_3: "特定キャラへの批判 / 嫌悪 / 差別",
+                tend_4: "リーク / ネタバレはありません",
+                tend_5: "普段やるゲームは鳴潮だけです笑",
+                tend_6: "他のゲームはリア友とFPSを少しやる程度です",
+                tend_7: "お話しするのが大好きです！気軽に話しかけてください！",
+                like_cap1: "好きなキャラクター",
+                char1_name: "Jingran",
+                char1_sub: "最推し",
+                char2_name: "Qiuyuan",
+                char2_sub: "2推し",
+                char3_name: "Cairn",
+                char3_sub: "3推し",
+                wiki_link: "NamuWiki (韓国語)↗",
+                like_cap2: "好きな歌い手の曲",
+                etc_1: "タグ外のフォローはフォロバ慎重です(ROM専・閲覧用とみなします)",
+                etc_2: "ゲーム内フレンドは30日以上未ログインで解除",
+                etc_label1: "[ お別れ ]",
+                etc_3: "ブロ解",
+                etc_label2: "[ フォロワー整理基準 ]",
+                etc_4: "過度な他界隈の投稿・RT",
+                etc_5: "フォロワー整理は1年に1回するかしないかです",
+                etc_6: "事前にお知らせしてから整理しますので",
+                etc_7: "いつの間にか切られるのでは…と心配しないでください！"
+            }
+        };
+
+        // 언어 전환 함수
+        function setLanguage(lang) {
+            document.documentElement.lang = lang;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) {
+                    el.textContent = translations[lang][key];
+                }
+            });
+
+            // 버튼 활성화 스타일 변경
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+            });
+        }
+
+        // 버튼 클릭 이벤트 연결
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                setLanguage(btn.getAttribute('data-lang'));
+            });
+        });
+    </script>
+</body>
+
+</html>
